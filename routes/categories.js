@@ -1,5 +1,6 @@
 // ============================================
-// 大类 / 选项 查询接口（不需要登录也可以看）
+// 大类查询接口（不需要登录也可以看）
+// v2：每个大类直接对应 15 种可能结果，不再有"选项"这一层
 // ============================================
 
 const express = require('express');
@@ -8,7 +9,7 @@ const { db } = require('../db');
 const router = express.Router();
 
 // GET /api/v1/categories
-// 返回 5 大类，每类下 3 个选项（不包含 outcomes，前端选择页不需要剧透结果）
+// 返回 5 大类的基础信息（不包含 outcomes，避免提前剧透结果）
 router.get('/', async (req, res) => {
   await db.read();
 
@@ -16,12 +17,7 @@ router.get('/', async (req, res) => {
     id: c.id,
     name: c.name,
     icon: c.icon,
-    options: c.options.map(o => ({
-      id: o.id,
-      category_id: o.category_id,
-      name: o.name,
-      description: o.description
-    }))
+    description: c.description
   }));
 
   res.json({ categories });

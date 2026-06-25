@@ -9,7 +9,6 @@
 <style>
   :root{
     --bg-deep:#0E1030;
-    --bg-mid:#171A45;
     --bg-card:#1E2150;
     --gold:#D4AF7A;
     --gold-bright:#F0CF9A;
@@ -41,36 +40,11 @@
     display:flex;
     justify-content:center;
   }
-  #app{
-    width:100%;
-    max-width:480px;
-    min-height:100vh;
-    padding:28px 22px 60px;
-    position:relative;
-  }
-  .eyebrow{
-    font-size:12px;
-    letter-spacing:0.22em;
-    color:var(--gold);
-    text-transform:uppercase;
-    font-weight:500;
-    margin-bottom:6px;
-  }
-  h1.brand{
-    font-family:var(--serif);
-    font-size:30px;
-    font-weight:700;
-    letter-spacing:0.04em;
-    color:var(--ink);
-    margin-bottom:4px;
-  }
-  .sub{
-    color:var(--ink-muted);
-    font-size:13px;
-    margin-bottom:28px;
-  }
+  #app{ width:100%; max-width:480px; min-height:100vh; padding:28px 22px 60px; position:relative; }
+  .eyebrow{ font-size:12px; letter-spacing:0.22em; color:var(--gold); text-transform:uppercase; font-weight:500; margin-bottom:6px; }
+  h1.brand{ font-family:var(--serif); font-size:30px; font-weight:700; letter-spacing:0.04em; margin-bottom:4px; }
+  .sub{ color:var(--ink-muted); font-size:13px; margin-bottom:28px; }
 
-  /* ---------- 卡片基础样式 ---------- */
   .panel{
     background:linear-gradient(160deg, var(--bg-card) 0%, #181A48 100%);
     border:1px solid var(--line);
@@ -80,293 +54,170 @@
     box-shadow:0 10px 30px -10px rgba(0,0,0,0.5);
   }
 
-  /* ---------- 表单 ---------- */
   .field{ margin-bottom:14px; }
-  .field label{
-    display:block;
-    font-size:12px;
-    color:var(--ink-muted);
-    margin-bottom:6px;
-    letter-spacing:0.03em;
-  }
+  .field label{ display:block; font-size:12px; color:var(--ink-muted); margin-bottom:6px; letter-spacing:0.03em; }
   .field input, .field select{
-    width:100%;
-    background:rgba(255,255,255,0.04);
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:11px 13px;
-    color:var(--ink);
-    font-size:15px;
-    font-family:var(--sans);
-    outline:none;
-    transition:border-color .2s;
+    width:100%; background:rgba(255,255,255,0.04); border:1px solid var(--line);
+    border-radius:10px; padding:11px 13px; color:var(--ink); font-size:15px;
+    font-family:var(--sans); outline:none; transition:border-color .2s;
   }
   .field input:focus, .field select:focus{ border-color:var(--gold); }
   .row2{ display:flex; gap:10px; }
   .row2 .field{ flex:1; }
 
   .btn{
-    width:100%;
-    padding:13px 16px;
-    border-radius:10px;
-    border:none;
-    font-family:var(--sans);
-    font-size:15px;
-    font-weight:700;
-    letter-spacing:0.03em;
-    cursor:pointer;
-    transition:transform .15s, opacity .15s;
+    width:100%; padding:13px 16px; border-radius:10px; border:none;
+    font-family:var(--sans); font-size:15px; font-weight:700; letter-spacing:0.03em;
+    cursor:pointer; transition:transform .15s, opacity .15s;
   }
   .btn:active{ transform:scale(0.98); }
-  .btn-primary{
-    background:linear-gradient(135deg, var(--gold-bright), var(--gold));
-    color:#241A06;
-  }
-  .btn-ghost{
-    background:transparent;
-    border:1px solid var(--line);
-    color:var(--ink);
-  }
+  .btn-primary{ background:linear-gradient(135deg, var(--gold-bright), var(--gold)); color:#241A06; }
   .btn-whatsapp{
-    display:block;
-    text-align:center;
-    text-decoration:none;
-    background:linear-gradient(135deg, #3FBF8F, #2A9D7A);
-    color:#0B2B22;
-    margin-top:18px;
-    box-shadow:0 8px 20px -8px rgba(63,191,143,0.5);
+    display:block; text-align:center; text-decoration:none;
+    background:linear-gradient(135deg, #3FBF8F, #2A9D7A); color:#0B2B22;
+    margin-top:18px; box-shadow:0 8px 20px -8px rgba(63,191,143,0.5);
   }
   .btn:disabled{ opacity:0.5; cursor:not-allowed; }
 
-  .link-switch{
-    text-align:center;
-    margin-top:14px;
-    font-size:13px;
-    color:var(--ink-muted);
-  }
-  .link-switch span{
-    color:var(--gold);
-    cursor:pointer;
-    text-decoration:underline;
-  }
+  .error-msg{ color:var(--danger); font-size:13px; margin-top:10px; text-align:center; min-height:16px; }
 
-  .error-msg{
-    color:var(--danger);
-    font-size:13px;
-    margin-top:10px;
-    text-align:center;
-    min-height:16px;
-  }
-
-  /* ---------- 顶部用户栏 ---------- */
-  .topbar{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:22px;
-  }
-  .greet{ font-size:14px; color:var(--ink-muted); }
-  .greet b{ color:var(--ink); font-family:var(--serif); }
-  .logout{
-    font-size:12px;
-    color:var(--ink-muted);
-    border:1px solid var(--line);
-    padding:6px 12px;
-    border-radius:20px;
-    cursor:pointer;
-  }
+  .back-link{ color:var(--gold); font-size:13px; cursor:pointer; margin-bottom:16px; display:inline-block; }
 
   /* ---------- 大类网格 ---------- */
-  .cat-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;
-  }
+  .cat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .cat-card{
     background:linear-gradient(160deg, var(--bg-card), #15173f);
-    border:1px solid var(--line);
-    border-radius:16px;
-    padding:20px 14px;
-    text-align:center;
-    cursor:pointer;
-    transition:border-color .2s, transform .15s;
+    border:1px solid var(--line); border-radius:16px; padding:22px 14px;
+    text-align:center; cursor:pointer; transition:border-color .2s, transform .15s;
   }
   .cat-card:active{ transform:scale(0.97); }
-  .cat-card .icon{ font-size:28px; display:block; margin-bottom:8px; }
-  .cat-card .name{ font-family:var(--serif); font-size:16px; font-weight:600; }
-
-  /* ---------- 选项列表 ---------- */
-  .back-link{
-    color:var(--gold);
-    font-size:13px;
-    cursor:pointer;
-    margin-bottom:16px;
-    display:inline-block;
-  }
-  .option-item{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:16px;
-    border:1px solid var(--line);
-    border-radius:14px;
-    margin-bottom:10px;
-    cursor:pointer;
-    transition:border-color .2s, background .2s;
-  }
-  .option-item:hover, .option-item:active{ border-color:var(--gold); background:rgba(212,175,122,0.05); }
-  .option-item .o-name{ font-family:var(--serif); font-size:16px; font-weight:600; margin-bottom:3px; }
-  .option-item .o-desc{ font-size:12px; color:var(--ink-muted); }
-  .option-item .o-arrow{ color:var(--gold); font-size:18px; }
-  .option-item.drawn{ opacity:0.55; }
+  .cat-card.drawn{ opacity:0.5; }
+  .cat-card .icon{ font-size:30px; display:block; margin-bottom:8px; }
+  .cat-card .name{ font-family:var(--serif); font-size:17px; font-weight:600; margin-bottom:2px; }
+  .cat-card .desc{ font-size:11px; color:var(--ink-muted); }
   .tag-drawn{
-    font-size:10px;
-    color:var(--jade);
-    border:1px solid var(--jade);
-    border-radius:10px;
-    padding:2px 8px;
-    white-space:nowrap;
+    font-size:10px; color:var(--jade); border:1px solid var(--jade);
+    border-radius:10px; padding:2px 8px; display:inline-block; margin-top:6px;
   }
 
-  /* ---------- 抽卡舞台 ---------- */
-  .stage{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding:30px 10px 10px;
-  }
-  .card-wrap{
-    width:230px;
-    height:330px;
-    perspective:1200px;
-    margin-bottom:26px;
-  }
-  .card-inner{
-    width:100%;
-    height:100%;
-    position:relative;
-    transition:transform .9s cubic-bezier(.4,.2,.2,1);
-    transform-style:preserve-3d;
-    cursor:pointer;
-  }
-  .card-inner.flipped{ transform:rotateY(180deg); }
-  .card-face{
-    position:absolute;
-    width:100%; height:100%;
-    border-radius:16px;
-    backface-visibility:hidden;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
+  /* ---------- 抽卡舞台：3 张可选牌 ---------- */
+  .stage{ display:flex; flex-direction:column; align-items:center; padding:20px 10px 10px; }
+  .card-row{ display:flex; gap:14px; margin-bottom:24px; }
+  .mini-card{
+    width:84px; height:128px; border-radius:12px;
     border:1px solid var(--gold);
-    box-shadow:0 20px 50px -15px rgba(0,0,0,0.6), 0 0 40px -10px rgba(212,175,122,0.25);
-  }
-  .card-front{
     background:
-      repeating-linear-gradient(45deg, rgba(212,175,122,0.05) 0 2px, transparent 2px 14px),
+      repeating-linear-gradient(45deg, rgba(212,175,122,0.06) 0 2px, transparent 2px 14px),
       linear-gradient(160deg, #232763, #14163d);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:transform .2s, box-shadow .2s, opacity .3s;
+    box-shadow:0 10px 24px -10px rgba(0,0,0,0.6), 0 0 24px -8px rgba(212,175,122,0.2);
   }
-  .card-front .glyph{ font-size:54px; margin-bottom:14px; filter:drop-shadow(0 0 12px rgba(212,175,122,0.5)); }
-  .card-front .hint{ color:var(--gold); font-family:var(--serif); font-size:14px; letter-spacing:.1em; }
-  .card-back{
+  .mini-card .glyph{ font-size:30px; color:var(--gold); filter:drop-shadow(0 0 8px rgba(212,175,122,0.4)); }
+  .mini-card:hover{ transform:translateY(-4px); }
+  .mini-card:active{ transform:scale(0.96); }
+  .mini-card.chosen{ border-color:var(--gold-bright); box-shadow:0 0 30px -4px rgba(212,175,122,0.6); }
+  .mini-card.dimmed{ opacity:0.3; cursor:default; pointer-events:none; }
+
+  .result-panel{
+    width:100%;
     background:linear-gradient(160deg, #2A2D63, #181A48);
-    transform:rotateY(180deg);
+    border:1px solid var(--gold);
+    border-radius:16px;
     padding:22px;
     text-align:center;
-  }
-  .lvl-badge{
-    font-size:11px;
-    letter-spacing:.1em;
-    padding:4px 12px;
-    border-radius:20px;
     margin-bottom:10px;
-    font-weight:700;
+    box-shadow:0 20px 50px -15px rgba(0,0,0,0.6), 0 0 40px -10px rgba(212,175,122,0.25);
   }
-  .lvl-great_luck{ background:rgba(217,75,75,0.18); color:#F08C8C; }
-  .lvl-good{ background:rgba(212,175,122,0.18); color:var(--gold-bright); }
-  .lvl-neutral{ background:rgba(91,156,140,0.18); color:#8FD0BE; }
-  .lvl-bad{ background:rgba(110,140,200,0.18); color:#A9C0EE; }
-  .lvl-great_bad{ background:rgba(70,75,120,0.3); color:#9296BD; }
-  .card-back .title{ font-family:var(--serif); font-size:21px; font-weight:700; margin-bottom:10px; }
-  .card-back .content{ font-size:13px; line-height:1.7; color:var(--ink); margin-bottom:10px; }
-  .card-back .advice{ font-size:12px; color:var(--gold); line-height:1.6; }
-  .card-back .contact-line{
-    font-size:11px;
-    color:var(--ink-muted);
-    margin-top:14px;
-    padding-top:12px;
-    border-top:1px solid var(--line);
-  }
-  .card-back .contact-line a{
-    color:var(--jade);
-    text-decoration:underline;
-    font-weight:600;
-  }
+  .result-stars{ font-size:20px; letter-spacing:3px; margin-bottom:10px; color:var(--gold-bright); }
+  .result-panel .title{ font-family:var(--serif); font-size:21px; font-weight:700; margin-bottom:12px; }
+  .result-panel .scene{ font-size:12px; line-height:1.7; color:var(--ink-muted); margin-bottom:12px; }
+  .result-panel .comment{ font-size:13px; line-height:1.7; color:var(--gold-bright); }
 
-  .stage-caption{
-    font-size:13px; color:var(--ink-muted); text-align:center; margin-bottom:6px;
-  }
-  .stage-title{
-    font-family:var(--serif); font-size:18px; margin-bottom:18px; text-align:center;
-  }
+  .stage-caption{ font-size:13px; color:var(--ink-muted); text-align:center; margin-bottom:6px; }
+  .stage-title{ font-family:var(--serif); font-size:18px; margin-bottom:18px; text-align:center; }
 
   .hidden{ display:none !important; }
-
   ::placeholder{ color:#5C6090; }
-
-  .footer-note{
-    text-align:center;
-    font-size:11px;
-    color:#5C6090;
-    margin-top:30px;
-  }
+  .footer-note{ text-align:center; font-size:11px; color:#5C6090; margin-top:30px; }
 </style>
 </head>
 <body>
 <div id="app">
 
   <!-- ============ 首页：5 大类 ============ -->
-  <section id="view-home">
+  <section id="view-home" class="hidden">
     <div class="eyebrow">每日 · 抽签 · 问心</div>
     <h1 class="brand">卡占</h1>
     <div class="sub" id="home-date">—</div>
     <div class="cat-grid" id="cat-grid"></div>
-    <div class="footer-note">每个项目每日限抽一次，诚心则灵</div>
-  </section>
-
-  <!-- ============ 选项列表 ============ -->
-  <section id="view-options" class="hidden">
-    <span class="back-link" id="back-to-home">‹ 返回</span>
-    <div class="eyebrow" id="opt-cat-eyebrow">分类</div>
-    <h1 class="brand" style="font-size:24px;" id="opt-cat-name">—</h1>
-    <div class="sub">选一支签</div>
-    <div id="option-list"></div>
+    <div class="footer-note">每个分类每日限抽一次，诚心则灵</div>
   </section>
 
   <!-- ============ 抽卡舞台 ============ -->
   <section id="view-draw" class="hidden">
-    <span class="back-link" id="back-to-options">‹ 返回</span>
+    <span class="back-link" id="back-to-home">‹ 返回</span>
     <div class="stage">
-      <div class="stage-caption" id="draw-cat-name">财富 · 投资运</div>
-      <div class="stage-title" id="draw-instruction">点击卡牌，看今日指引</div>
-      <div class="card-wrap">
-        <div class="card-inner" id="card-inner">
-          <div class="card-face card-front">
-            <div class="glyph">☯</div>
-            <div class="hint">点 击 翻 牌</div>
+      <div class="stage-caption" id="draw-cat-name">事业</div>
+      <div class="stage-title" id="draw-instruction">凭直觉选一张牌</div>
+
+      <div class="card-row" id="card-row">
+        <div class="mini-card" data-idx="0"><div class="glyph">☯</div></div>
+        <div class="mini-card" data-idx="1"><div class="glyph">☯</div></div>
+        <div class="mini-card" data-idx="2"><div class="glyph">☯</div></div>
+      </div>
+
+      <div class="result-panel hidden" id="result-panel">
+        <div class="result-stars" id="result-stars">—</div>
+        <div class="title" id="result-title">—</div>
+        <div class="scene" id="result-scene">—</div>
+        <div class="comment" id="result-comment">—</div>
+      </div>
+
+      <div class="error-msg" id="draw-error"></div>
+
+      <!-- 抽完之后，如果还没留过资料，会出现这个表单 -->
+      <div class="panel hidden" id="lead-panel" style="width:100%;">
+        <div class="sub" style="margin-bottom:14px;">想保留这次的运势记录？留下联系方式，方便日后查询 🔮</div>
+        <div class="row2">
+          <div class="field">
+            <label>姓名</label>
+            <input type="text" id="lead-name" placeholder="你的名字">
           </div>
-          <div class="card-face card-back">
-            <div class="lvl-badge" id="result-badge">—</div>
-            <div class="title" id="result-title">—</div>
-            <div class="content" id="result-content">—</div>
-            <div class="advice" id="result-advice">—</div>
+          <div class="field">
+            <label>性别</label>
+            <select id="lead-gender">
+              <option value="female">女</option>
+              <option value="male">男</option>
+              <option value="other">其他</option>
+            </select>
           </div>
         </div>
+        <div class="field">
+          <label>电话号码</label>
+          <input type="text" id="lead-phone" placeholder="例如 0123456789">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="lead-email" placeholder="you@example.com">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>出生日期</label>
+            <input type="date" id="lead-birthdate">
+          </div>
+          <div class="field">
+            <label>出生时间（选填）</label>
+            <input type="time" id="lead-birthtime">
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-lead-submit">提 交</button>
+        <div class="error-msg" id="lead-error"></div>
       </div>
-      <div class="error-msg" id="draw-error"></div>
+
+      <!-- WhatsApp 联系按钮：固定显示在留资料表单下方，抽完卡就能看到 -->
       <a href="https://wa.me/60102088642" target="_blank" rel="noopener" class="btn btn-whatsapp hidden" id="whatsapp-link">
-        💬 想知道更多运程？WhatsApp 联系
+        💬 想知道更多运程？直接 WhatsApp 联系我
       </a>
     </div>
   </section>
@@ -375,16 +226,12 @@
 
 <script>
 // ============================================================
-// 配置：API 地址。
-// 用相对路径，自动适配当前打开网页的域名——
-// 本地测试时是 http://localhost:3000，部署到网上后自动变成你的正式网址
+// 配置：API 地址（相对路径，自动适配当前网址）
 // ============================================================
 const API_BASE = window.location.origin + '/api/v1';
 
 // ============================================================
-// 匿名设备号：不需要注册，第一次打开网页时自动生成一个 ID，
-// 存在浏览器本地（localStorage），下次打开还是同一个身份，
-// 用来判断"今天这个选项有没有抽过"
+// 匿名设备号：存在浏览器本地，用来判断"今天这个大类有没有抽过"
 // ============================================================
 function getDeviceId(){
   let id = localStorage.getItem('fortune_device_id');
@@ -395,26 +242,15 @@ function getDeviceId(){
   return id;
 }
 
-// ============================================================
-// 简单的状态管理
-// ============================================================
 const state = {
   deviceId: getDeviceId(),
   categories: [],
   currentCategory: null,
-  currentOption: null,
-  todayDrawnOptionIds: new Set()
+  todayDrawnCategoryIds: new Set()
 };
 
-const LEVEL_LABEL = {
-  great_luck: '大 吉', good: '吉', neutral: '中 平', bad: '凶', great_bad: '大 凶'
-};
-
-// ============================================================
-// 工具：视图切换
-// ============================================================
 function showView(id){
-  ['view-home','view-options','view-draw'].forEach(v=>{
+  ['view-home','view-draw'].forEach(v=>{
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
 }
@@ -434,6 +270,41 @@ async function api(path, options = {}){
 }
 
 // ============================================================
+// 留资料表单：第一次打开才显示，提交后存个标记，以后直接进首页
+// ============================================================
+function hasSubmittedLead(){
+  return localStorage.getItem('fortune_lead_submitted') === '1';
+}
+
+document.getElementById('btn-lead-submit').onclick = async () => {
+  const payload = {
+    name: document.getElementById('lead-name').value.trim(),
+    gender: document.getElementById('lead-gender').value,
+    phone: document.getElementById('lead-phone').value.trim(),
+    email: document.getElementById('lead-email').value.trim(),
+    birth_date: document.getElementById('lead-birthdate').value,
+    birth_time: document.getElementById('lead-birthtime').value || undefined,
+    device_id: state.deviceId
+  };
+  const errBox = document.getElementById('lead-error');
+  errBox.textContent = '';
+
+  if (!payload.name || !payload.phone || !payload.email || !payload.birth_date){
+    errBox.textContent = '请把姓名、电话、Email、出生日期填写完整';
+    return;
+  }
+
+  try{
+    await api('/leads', { method:'POST', body: JSON.stringify(payload) });
+    localStorage.setItem('fortune_lead_submitted', '1');
+    document.getElementById('lead-panel').classList.add('hidden');
+    document.getElementById('whatsapp-link').classList.remove('hidden');
+  } catch(e){
+    errBox.textContent = e.message || '提交失败，请重试';
+  }
+};
+
+// ============================================================
 // 首页：加载大类 + 今日已抽记录
 // ============================================================
 async function loadHome(){
@@ -445,7 +316,7 @@ async function loadHome(){
     state.categories = catData.categories;
 
     const todayData = await api('/draw/today');
-    state.todayDrawnOptionIds = new Set(todayData.draws.map(d => d.option_id));
+    state.todayDrawnCategoryIds = new Set(todayData.draws.map(d => d.category_id));
 
     renderCatGrid();
     showView('view-home');
@@ -458,92 +329,89 @@ function renderCatGrid(){
   const grid = document.getElementById('cat-grid');
   grid.innerHTML = '';
   state.categories.forEach(cat => {
+    const isDrawn = state.todayDrawnCategoryIds.has(cat.id);
     const div = document.createElement('div');
-    div.className = 'cat-card';
-    div.innerHTML = `<span class="icon">${cat.icon}</span><span class="name">${cat.name}</span>`;
-    div.onclick = () => openCategory(cat);
+    div.className = 'cat-card' + (isDrawn ? ' drawn' : '');
+    div.innerHTML = `
+      <span class="icon">${cat.icon}</span>
+      <span class="name">${cat.name}</span>
+      <span class="desc">${cat.description}</span>
+      ${isDrawn ? '<span class="tag-drawn">今日已抽</span>' : ''}
+    `;
+    div.onclick = () => openDraw(cat, isDrawn);
     grid.appendChild(div);
   });
 }
 
-// 页面一打开就直接加载首页，不需要登录
-loadHome();
-
-// ============================================================
-// 选项列表
-// ============================================================
-function openCategory(cat){
-  state.currentCategory = cat;
-  document.getElementById('opt-cat-eyebrow').textContent = cat.icon + '  ' + cat.name;
-  document.getElementById('opt-cat-name').textContent = cat.name + '运势';
-
-  const list = document.getElementById('option-list');
-  list.innerHTML = '';
-  cat.options.forEach(opt => {
-    const isDrawn = state.todayDrawnOptionIds.has(opt.id);
-    const item = document.createElement('div');
-    item.className = 'option-item' + (isDrawn ? ' drawn' : '');
-    item.innerHTML = `
-      <div>
-        <div class="o-name">${opt.name}</div>
-        <div class="o-desc">${opt.description}</div>
-      </div>
-      ${isDrawn ? '<span class="tag-drawn">今日已抽</span>' : '<span class="o-arrow">›</span>'}
-    `;
-    item.onclick = () => openDraw(opt, isDrawn);
-    list.appendChild(item);
-  });
-
-  showView('view-options');
-}
-
-document.getElementById('back-to-home').onclick = () => showView('view-home');
-document.getElementById('back-to-options').onclick = () => showView('view-options');
+document.getElementById('back-to-home').onclick = () => loadHome();
 
 // ============================================================
 // 抽卡舞台
 // ============================================================
-function openDraw(opt, alreadyDrawn){
-  state.currentOption = opt;
+const STAR_FILLED = '★';
+const STAR_EMPTY = '☆';
+function starString(n){
+  return STAR_FILLED.repeat(n) + STAR_EMPTY.repeat(5 - n);
+}
 
-  document.getElementById('draw-cat-name').textContent = state.currentCategory.name + ' · ' + opt.name;
+function openDraw(cat, alreadyDrawn){
+  state.currentCategory = cat;
+  state.cardChosen = false;
+
+  document.getElementById('draw-cat-name').textContent = cat.icon + ' ' + cat.name;
   document.getElementById('draw-error').textContent = '';
-
-  const cardInner = document.getElementById('card-inner');
-  cardInner.classList.remove('flipped');
+  document.getElementById('result-panel').classList.add('hidden');
   document.getElementById('whatsapp-link').classList.add('hidden');
-  document.getElementById('draw-instruction').textContent = alreadyDrawn ? '今日已抽过，点击查看结果' : '点击卡牌，看今日指引';
+  document.getElementById('lead-panel').classList.add('hidden');
+  document.getElementById('draw-instruction').textContent = alreadyDrawn ? '今日已抽过，点一张牌查看结果' : '凭直觉选一张牌';
 
-  // 如果今天已经抽过，再次点击直接显示之前的结果（重新调用 draw 接口会拿到 409 + previous_result）
-  cardInner.onclick = async () => {
-    if (cardInner.classList.contains('flipped')) return; // 已经翻开就不重复处理
-    try{
-      const data = await api('/draw', { method:'POST', body: JSON.stringify({ option_id: opt.id }) });
-      renderResult(data.draw);
-      state.todayDrawnOptionIds.add(opt.id);
-    } catch(e){
-      if (e.status === 409 && e.data && e.data.previous_result){
-        renderResult(e.data.previous_result);
-      } else {
-        document.getElementById('draw-error').textContent = e.message || '抽卡失败';
-        return;
+  const cards = document.querySelectorAll('#card-row .mini-card');
+  cards.forEach(c => {
+    c.classList.remove('chosen', 'dimmed');
+    c.onclick = async () => {
+      if (state.cardChosen) return;
+      state.cardChosen = true;
+
+      cards.forEach(other => { if (other !== c) other.classList.add('dimmed'); });
+      c.classList.add('chosen');
+
+      try{
+        const data = await api('/draw', { method:'POST', body: JSON.stringify({ category_id: cat.id }) });
+        renderResult(data.draw);
+      } catch(e){
+        if (e.status === 409 && e.data && e.data.previous_result){
+          renderResult(e.data.previous_result);
+        } else {
+          document.getElementById('draw-error').textContent = e.message || '抽卡失败';
+          state.cardChosen = false;
+          cards.forEach(other => other.classList.remove('dimmed', 'chosen'));
+          return;
+        }
       }
-    }
-    cardInner.classList.add('flipped');
-    document.getElementById('whatsapp-link').classList.remove('hidden');
-  };
+
+      // 抽完结果后：如果还没留过资料，弹表单；同时 WhatsApp 按钮始终一起显示在表单下方
+      document.getElementById('whatsapp-link').classList.remove('hidden');
+      if (!hasSubmittedLead()){
+        document.getElementById('lead-panel').classList.remove('hidden');
+      }
+    };
+  });
 
   showView('view-draw');
 }
 
 function renderResult(draw){
-  const badge = document.getElementById('result-badge');
-  badge.textContent = LEVEL_LABEL[draw.level] || draw.level;
-  badge.className = 'lvl-badge lvl-' + draw.level;
+  document.getElementById('result-stars').textContent = starString(draw.stars);
   document.getElementById('result-title').textContent = draw.title;
-  document.getElementById('result-content').textContent = draw.content;
-  document.getElementById('result-advice').textContent = '💡 ' + draw.advice;
+  document.getElementById('result-scene').textContent = draw.scene;
+  document.getElementById('result-comment').textContent = draw.comment;
+  document.getElementById('result-panel').classList.remove('hidden');
 }
+
+// ============================================================
+// 启动：直接进首页，不设门槛；留资料表单改到"抽完卡之后"才出现
+// ============================================================
+loadHome();
 </script>
 </body>
 </html>

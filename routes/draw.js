@@ -1,7 +1,7 @@
 // ============================================
-// 抽卡接口
-// 规则：同一个用户，同一个选项，每天只能抽 1 次
-// "今天" 按服务器所在时区的日期（YYYY-MM-DD）计算
+// 抽卡接口 v2
+// 规则：同一个身份（登录用户或匿名设备号），同一个大类，每天只能抽 1 次
+// 每个大类直接有 15 种可能结果，按 tier 权重随机抽取一个
 // ============================================
 
 const express = require('express');
@@ -11,59 +11,61 @@ const { identifyMiddleware } = require('../middleware/auth');
 
 const router = express.Router();
 
-// 工具函数：获取今天日期字符串 "2026-06-24"
+// tier 权重：positive(正面) 出现概率高一些，negative(负面) 低一些，neutral 居中
+// 每个 tier 内部的 15 项数量不同（5/4/6），这里按"组"分配总权重，组内平分
+const TIER_WEIGHT = {
+  positive: 35, // 5 项，平均每项 7
+  neutral: 30,  // 4 项，平均每项 7.5
+  negative: 35  // 6 项，平均每项 5.8（负面项更多，但单项概率略低，体验更友善）
+};
+
 function todayStr() {
   return new Date().toISOString().slice(0, 10);
 }
 
-// 工具函数：按权重随机抽取一个结果
-function weightedRandom(outcomes) {
-  const totalWeight = outcomes.reduce((sum, o) => sum + o.weight, 0);
+function weightedRandomOutcome(outcomes) {
+  // 统计每个 tier 有多少项，算出每一项实际权重
+  const tierCounts = {};
+  outcomes.forEach(o => { tierCounts[o.tier] = (tierCounts[o.tier] || 0) + 1; });
+
+  const weighted = outcomes.map(o => ({
+    outcome: o,
+    weight: TIER_WEIGHT[o.tier] / tierCounts[o.tier]
+  }));
+
+  const totalWeight = weighted.reduce((sum, w) => sum + w.weight, 0);
   let rand = Math.random() * totalWeight;
-  for (const o of outcomes) {
-    rand -= o.weight;
-    if (rand <= 0) return o;
+  for (const w of weighted) {
+    rand -= w.weight;
+    if (rand <= 0) return w.outcome;
   }
-  return outcomes[outcomes.length - 1]; // 兜底
+  return weighted[weighted.length - 1].outcome; // 兜底
 }
 
-// 所有抽卡相关接口都需要"身份"——但不强制登录，匿名设备号也可以
 router.use(identifyMiddleware);
 
 // ---------- 抽卡 ----------
 // POST /api/v1/draw
-// body: { option_id: "wealth_invest" }
+// body: { category_id: "career" }
 router.post('/', async (req, res) => {
-  const { option_id } = req.body;
+  const { category_id } = req.body;
   const identityId = req.identity.id;
 
-  if (!option_id) {
-    return res.status(400).json({ error: 'MISSING_OPTION_ID', message: '请提供 option_id' });
+  if (!category_id) {
+    return res.status(400).json({ error: 'MISSING_CATEGORY_ID', message: '请提供 category_id' });
   }
 
   await db.read();
 
-  // 找到这个选项归属的大类和选项详情
-  let targetOption = null;
-  let targetCategory = null;
-  for (const cat of db.data.categories) {
-    const opt = cat.options.find(o => o.id === option_id);
-    if (opt) {
-      targetOption = opt;
-      targetCategory = cat;
-      break;
-    }
-  }
-
-  if (!targetOption) {
-    return res.status(404).json({ error: 'OPTION_NOT_FOUND', message: '选项不存在' });
+  const category = db.data.categories.find(c => c.id === category_id);
+  if (!category) {
+    return res.status(404).json({ error: 'CATEGORY_NOT_FOUND', message: '大类不存在' });
   }
 
   const today = todayStr();
 
-  // 检查今天是否已经抽过这个选项（按 identity，登录用户用 user_id，匿名用户用设备号）
   const alreadyDrawn = db.data.draws.find(
-    d => d.identity_id === identityId && d.option_id === option_id && d.date === today
+    d => d.identity_id === identityId && d.category_id === category_id && d.date === today
   );
   if (alreadyDrawn) {
     return res.status(409).json({
@@ -73,22 +75,19 @@ router.post('/', async (req, res) => {
     });
   }
 
-  // 按权重随机抽一个结果
-  const outcome = weightedRandom(targetOption.outcomes);
+  const outcome = weightedRandomOutcome(category.outcomes);
 
   const drawRecord = {
     id: 'd_' + uuidv4(),
-    identity_type: req.identity.type, // 'user' 或 'device'
+    identity_type: req.identity.type,
     identity_id: identityId,
-    category_id: targetCategory.id,
-    option_id: targetOption.id,
-    option_name: targetOption.name,
-    outcome_id: outcome.id,
-    level: outcome.level,
+    category_id: category.id,
+    category_name: category.name,
+    tier: outcome.tier,
+    stars: outcome.stars,
     title: outcome.title,
-    content: outcome.content,
-    advice: outcome.advice,
-    image_url: outcome.image_url,
+    scene: outcome.scene,
+    comment: outcome.comment,
     date: today,
     drawn_at: new Date().toISOString()
   };
@@ -123,7 +122,6 @@ router.get('/history', async (req, res) => {
     list = list.filter(d => d.category_id === category_id);
   }
 
-  // 最新的排在前面
   list.sort((a, b) => new Date(b.drawn_at) - new Date(a.drawn_at));
 
   const p = parseInt(page);

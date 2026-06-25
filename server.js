@@ -12,6 +12,7 @@ const { initDB } = require('./db');
 const authRoutes = require('./routes/auth');
 const categoriesRoutes = require('./routes/categories');
 const drawRoutes = require('./routes/draw');
+const leadsRoutes = require('./routes/leads');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -38,6 +39,7 @@ app.get('/health', (req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/categories', categoriesRoutes);
 app.use('/api/v1/draw', drawRoutes);
+app.use('/api/v1/leads', leadsRoutes);
 
 // 404 兜底
 app.use((req, res) => {

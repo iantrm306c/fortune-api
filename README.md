@@ -107,26 +107,36 @@ GET /categories
 返回 5 大类（财富/事业/感情/健康/日常），每类 3 个选项
 ```
 
-### 5. 抽卡 ⭐核心接口
+### 4. 抽卡 ⭐核心接口（v2：直接对大类抽卡，不再有"选项"这一层）
 ```
 POST /draw
-Header: Authorization: Bearer {token}
-Body: { "option_id": "wealth_invest" }
+Header: X-Device-Id: {浏览器自动生成的匿名设备号}（前端已自动处理）
+Body: { "category_id": "career" }
 
-成功返回：{ "draw": { 抽卡结果详情 } }
-如果今天已经抽过这个选项，返回 409 错误：
+成功返回：{ "draw": { 抽卡结果详情（含 stars 星级 / title / scene / comment） } }
+如果今天已经抽过这个大类，返回 409 错误：
 { "error": "ALREADY_DRAWN_TODAY", "message": "今日已经抽过这张卡了，明天再来吧" }
 ```
 
-所有 option_id 列表（共 15 个，对应 5大类 x 3选项）：
+所有 category_id 列表（共 5 个，每个大类下直接有 15 种可能结果）：
 
-| 大类 | 选项 option_id |
+| category_id | 大类 |
 |---|---|
-| 财富 wealth | wealth_invest（投资运）/ wealth_income（收入运）/ wealth_luck（偏财运） |
-| 事业 career | career_work（工作运）/ career_opportunity（机遇运）/ career_relations（人际运） |
-| 感情 relationship | relationship_single（桃花运）/ relationship_couple（情侣运）/ relationship_family（家庭运） |
-| 健康 health | health_body（体能运）/ health_mental（情绪运）/ health_rest（睡眠运） |
-| 日常 daily | daily_luck（综合运）/ daily_outing（出行运）/ daily_smallthings（琐事运） |
+| career | 事业 |
+| wealth | 钱财 |
+| relationship | 感情 |
+| health | 健康 |
+| daily | 日常 |
+
+### 5. 顾客留资料（不需要密码）
+```
+POST /leads
+Body: { name, gender, phone, email, birth_date, birth_time, device_id }
+```
+前端首次打开网页会弹出这个表单，提交后才能进入抽卡首页。商家可以用下面接口查看所有留资料的顾客：
+```
+GET /leads
+```
 
 ### 6. 查询今日已抽的记录
 ```
