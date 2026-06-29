@@ -64,6 +64,14 @@
   .field input:focus, .field select:focus{ border-color:var(--gold); }
   .row2{ display:flex; gap:10px; }
   .row2 .field{ flex:1; }
+  .dob-row{ display:flex; gap:8px; }
+  .dob-row select{
+    flex:1;
+    background:rgba(255,255,255,0.04); border:1px solid var(--line);
+    border-radius:10px; padding:11px 8px; color:var(--ink); font-size:14px;
+    font-family:var(--sans); outline:none; transition:border-color .2s;
+  }
+  .dob-row select:focus{ border-color:var(--gold); }
 
   .btn{
     width:100%; padding:13px 16px; border-radius:10px; border:none;
@@ -201,15 +209,17 @@
           <label>Email</label>
           <input type="email" id="lead-email" placeholder="you@example.com">
         </div>
-        <div class="row2">
-          <div class="field">
-            <label>出生日期</label>
-            <input type="date" id="lead-birthdate">
+        <div class="field">
+          <label>出生日期</label>
+          <div class="dob-row">
+            <select id="lead-birth-day"><option value="">日</option></select>
+            <select id="lead-birth-month"><option value="">月</option></select>
+            <select id="lead-birth-year"><option value="">年</option></select>
           </div>
-          <div class="field">
-            <label>出生时间（选填）</label>
-            <input type="time" id="lead-birthtime">
-          </div>
+        </div>
+        <div class="field">
+          <label>出生时间（选填）</label>
+          <input type="time" id="lead-birthtime">
         </div>
         <button class="btn btn-primary" id="btn-lead-submit">提 交</button>
         <div class="error-msg" id="lead-error"></div>
@@ -276,13 +286,49 @@ function hasSubmittedLead(){
   return localStorage.getItem('fortune_lead_submitted') === '1';
 }
 
+// 初始化"出生日期"的 日/月/年 三个下拉选单
+function initBirthSelects(){
+  const daySel = document.getElementById('lead-birth-day');
+  const monthSel = document.getElementById('lead-birth-month');
+  const yearSel = document.getElementById('lead-birth-year');
+
+  for (let d = 1; d <= 31; d++){
+    const opt = document.createElement('option');
+    opt.value = String(d).padStart(2, '0');
+    opt.textContent = d + ' 日';
+    daySel.appendChild(opt);
+  }
+
+  const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  monthNames.forEach((label, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx + 1).padStart(2, '0');
+    opt.textContent = label;
+    monthSel.appendChild(opt);
+  });
+
+  const currentYear = new Date().getFullYear();
+  for (let y = currentYear; y >= currentYear - 100; y--){
+    const opt = document.createElement('option');
+    opt.value = String(y);
+    opt.textContent = y + ' 年';
+    yearSel.appendChild(opt);
+  }
+}
+initBirthSelects();
+
 document.getElementById('btn-lead-submit').onclick = async () => {
+  const day = document.getElementById('lead-birth-day').value;
+  const month = document.getElementById('lead-birth-month').value;
+  const year = document.getElementById('lead-birth-year').value;
+  const birthDate = (day && month && year) ? `${year}-${month}-${day}` : '';
+
   const payload = {
     name: document.getElementById('lead-name').value.trim(),
     gender: document.getElementById('lead-gender').value,
     phone: document.getElementById('lead-phone').value.trim(),
     email: document.getElementById('lead-email').value.trim(),
-    birth_date: document.getElementById('lead-birthdate').value,
+    birth_date: birthDate,
     birth_time: document.getElementById('lead-birthtime').value || undefined,
     device_id: state.deviceId
   };
@@ -290,7 +336,7 @@ document.getElementById('btn-lead-submit').onclick = async () => {
   errBox.textContent = '';
 
   if (!payload.name || !payload.phone || !payload.email || !payload.birth_date){
-    errBox.textContent = '请把姓名、电话、Email、出生日期填写完整';
+    errBox.textContent = '请把姓名、电话、Email、出生日期（日/月/年）填写完整';
     return;
   }
 

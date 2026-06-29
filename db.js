@@ -1,39 +1,78 @@
 // ============================================
-// 数据库模块
-// 使用 lowdb，把数据存成一个 JSON 文件：data/db.json
-// 小白也可以直接打开这个文件看里面存了什么
+// 数据库模块 v3
+// 改用真正的 PostgreSQL 数据库（推荐用免费的 Supabase）
+// 数据不会再因为服务器重启/重新部署而消失
+//
+// 需要在 .env 里设置一个 DATABASE_URL，格式类似：
+// postgresql://postgres:你的密码@db.xxxxx.supabase.co:5432/postgres
 // ============================================
 
-const path = require('path');
-const fs = require('fs');
-const { Low } = require('lowdb');
-const { JSONFile } = require('lowdb/node');
-const { categories } = require('./seed/fortuneData');
+const { Pool } = require('pg');
 
-const dataDir = path.join(__dirname, 'data');
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+if (!process.env.DATABASE_URL) {
+  console.error('\n❌ 没有检测到 DATABASE_URL 环境变量！');
+  console.error('   请在 .env 文件（本地）或 Render 的 Environment Variables（部署）里设置 DATABASE_URL');
+  console.error('   获取方式见 README.md 的"数据库设置"章节\n');
+}
 
-const file = path.join(dataDir, 'db.json');
-const adapter = new JSONFile(file);
-const db = new Low(adapter, {
-  users: [],     // 用户表（账号登录用，目前网页没启用）
-  leads: [],     // ⭐ 顾客留资料表：姓名/性别/出生日期时间/电话/Email
-  draws: [],     // 抽卡记录表
-  categories: [] // 运势卡面数据（启动时从 seed 写入）
+// Supabase 等云数据库通常需要 SSL，本地自建 Postgres 一般不需要
+const useSSL = process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost');
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: useSSL ? { rejectUnauthorized: false } : false
 });
 
 async function initDB() {
-  await db.read();
+  // 顾客留资料表
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS leads (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      gender TEXT,
+      birth_date TEXT,
+      birth_time TEXT,
+      phone TEXT,
+      email TEXT,
+      device_id TEXT,
+      created_at TIMESTAMPTZ DEFAULT now()
+    );
+  `);
 
-  // 第一次启动，db.data 是空的，需要初始化默认结构
-  db.data ||= { users: [], leads: [], draws: [], categories: [] };
-  db.data.leads ||= [];
+  // 抽卡记录表
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS draws (
+      id TEXT PRIMARY KEY,
+      identity_type TEXT,
+      identity_id TEXT,
+      category_id TEXT,
+      category_name TEXT,
+      tier TEXT,
+      stars INT,
+      title TEXT,
+      scene TEXT,
+      comment TEXT,
+      date TEXT,
+      drawn_at TIMESTAMPTZ DEFAULT now()
+    );
+  `);
 
-  // 把卡面基础数据写入数据库（每次启动都用 seed 覆盖，方便你直接改 seed 文件来改文案）
-  db.data.categories = categories;
+  // 用户账号表（目前网页没启用登录，保留给以后需要时使用）
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      phone TEXT UNIQUE,
+      email TEXT UNIQUE,
+      password_hash TEXT,
+      name TEXT,
+      gender TEXT,
+      birth_date TEXT,
+      birth_time TEXT,
+      created_at TIMESTAMPTZ DEFAULT now()
+    );
+  `);
 
-  await db.write();
-  console.log(`✅ 数据库已初始化，数据文件位置：${file}`);
+  console.log('✅ 数据库表已确认/创建完成（PostgreSQL）');
 }
 
-module.exports = { db, initDB };
+module.exports = { pool, initDB };

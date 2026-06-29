@@ -53,10 +53,17 @@ app.use((err, req, res, next) => {
 });
 
 // 启动
-initDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`\n🚀 服务已启动：http://localhost:${PORT}`);
-    console.log(`   健康检查：GET  http://localhost:${PORT}/`);
-    console.log(`   接口文档：见 README.md\n`);
+initDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`\n🚀 服务已启动：http://localhost:${PORT}`);
+      console.log(`   健康检查：GET  http://localhost:${PORT}/health`);
+      console.log(`   接口文档：见 README.md\n`);
+    });
+  })
+  .catch((err) => {
+    console.error('\n❌ 数据库连接失败，服务无法启动。');
+    console.error('   请检查 .env（本地）或 Render 环境变量里的 DATABASE_URL 是否正确。');
+    console.error('   详细错误信息：', err.message, '\n');
+    process.exit(1);
   });
-});

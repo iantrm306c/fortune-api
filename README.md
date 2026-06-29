@@ -1,17 +1,15 @@
 # 🔮 每日运势抽卡 API
 
-一个完整可运行的后端系统：用户注册登录 + 每日运势抽卡（财富/事业/感情/健康/日常，每类3个选项，每个选项5种可能结果，每日限抽1次）。
+一个完整可运行的系统：顾客打开网页 → 选一个大类（事业/钱财/感情/健康/日常）→ 凭直觉选一张牌 → 看结果（星级 + 画面 + 趣味解读）→ 留下联系方式 → 看到 WhatsApp 联系按钮。数据存在真正的数据库（PostgreSQL / Supabase），不会因为服务器重启而消失。
 
 ---
 
-## 一、这是什么技术做的？
+## 一、技术栈
 
 - **Node.js + Express**：写接口的框架
-- **lowdb**：一个把数据存成 JSON 文件的"迷你数据库"，不需要单独安装 MySQL/MongoDB，开箱即用。所有数据都在 `data/db.json` 里，你可以直接打开看
-- **JWT (jsonwebtoken)**：登录鉴权，用户登录后拿到一个 token，之后每次请求带上它
-- **bcryptjs**：给密码加密存储，不会有人能看到原始密码
-
-> 以后如果用户量变大，可以把 lowdb 换成 PostgreSQL/MySQL，代码结构不需要大改（详见文末"如何升级到正式数据库"）。
+- **PostgreSQL（推荐用免费的 Supabase）**：真正的数据库，数据永久保存
+- **JWT**：登录鉴权（目前网页没有启用注册登录流程，这套机制保留给以后需要"账号体系"时用）
+- **bcryptjs**：密码加密（同上，目前未在前端流程中使用）
 
 ---
 
@@ -20,198 +18,178 @@
 ```
 fortune-api/
 ├── server.js              # 启动入口
-├── db.js                  # 数据库读写逻辑
+├── db.js                  # PostgreSQL 连接 + 自动建表
 ├── package.json
 ├── .env.example            # 环境变量示例
 ├── seed/
 │   └── fortuneData.js      # ⭐ 所有运势文案都在这里，改文案只改这个文件
+├── frontend/
+│   └── index.html           # 网页前端（抽卡+留资料表单）
 ├── routes/
-│   ├── auth.js              # 注册/登录
-│   ├── categories.js        # 查询大类和选项
-│   └── draw.js               # 抽卡核心逻辑
-├── middleware/
-│   └── auth.js               # 登录校验
-└── data/
-    └── db.json               # 自动生成的数据文件（用户、抽卡记录）
+│   ├── auth.js               # 注册/登录（目前网页没用到，保留）
+│   ├── categories.js         # 查询5大类
+│   ├── draw.js                # 抽卡核心逻辑
+│   └── leads.js               # 顾客留资料
+└── middleware/
+    └── auth.js               # 登录/匿名身份识别
 ```
 
 ---
 
-## 三、怎么跑起来（3 步）
+## 三、数据库设置（Supabase，免费，数据永久保存）
 
-### 1. 安装依赖
-在项目文件夹下打开终端，运行：
-```bash
-npm install
+### 1. 注册 Supabase 并新建项目
+1. 打开 https://supabase.com，用 GitHub 账号登录
+2. 点 **"New Project"**
+3. 填写：
+   - **Name**: 随便起，比如 `fortune-app`
+   - **Database Password**: 设置一个密码，**记下来**，后面要用
+   - **Region**: 选离你近的（比如 Singapore）
+4. 点 **"Create new project"**，等 1-2 分钟初始化完成
+
+### 2. 拿到连接字符串
+1. 左侧菜单 **"Project Settings"**（齿轮图标）→ **"Database"**
+2. 找到 **"Connection string"** 区域，选 **"URI"** 标签
+3. 复制那一长串，类似：
+   ```
+   postgresql://postgres:[YOUR-PASSWORD]@db.xxxxxxxxxxxx.supabase.co:5432/postgres
+   ```
+4. 把 `[YOUR-PASSWORD]` 替换成你刚才设置的数据库密码
+
+### 3. 配置到本地（`.env` 文件）
+```
+DATABASE_URL=postgresql://postgres:你的密码@db.xxxxxxxxxxxx.supabase.co:5432/postgres
 ```
 
-### 2. 配置环境变量
-复制一份配置文件：
-```bash
-cp .env.example .env
-```
-打开 `.env`，把 `JWT_SECRET` 改成一串随机字符（随便打一些字母数字就行，正式上线前一定要改）。
+### 4. 配置到 Render（部署用）
+1. Render 后台 → 你的服务 → **"Environment"**
+2. 加环境变量：Key 填 `DATABASE_URL`，Value 填上面那串连接字符串
+3. 保存会自动触发重新部署
 
-### 3. 启动服务
-```bash
-npm start
+### 5. 验证
+跑 `npm start`，看到：
 ```
-看到这样的输出就说明成功了：
-```
+✅ 数据库表已确认/创建完成（PostgreSQL）
 🚀 服务已启动：http://localhost:3000
 ```
-
-打开浏览器访问 `http://localhost:3000`，能看到一句 JSON 欢迎语就说明 OK。
+说明成功，并已自动建好 `leads`、`draws`、`users` 三张表。
 
 ---
 
-## 四、接口清单
+## 四、怎么跑起来（本地）
+
+```bash
+npm install
+cp .env.example .env      # 然后编辑 .env：填 JWT_SECRET 和 DATABASE_URL
+npm start
+```
+
+打开浏览器访问 `http://localhost:3000`，应该直接看到抽卡网页。
+
+---
+
+## 五、接口清单
 
 所有接口前缀：`http://localhost:3000/api/v1`
 
-### 1. 注册
-```
-POST /auth/register
-Body (JSON):
-{
-  "phone": "0123456789",
-  "email": "test@example.com",
-  "password": "你的密码",
-  "name": "姓名",
-  "gender": "male",        // male / female / other
-  "birth_date": "1995-08-20",
-  "birth_time": "14:30"     // 选填，不知道出生时间可以不传
-}
-
-成功返回：{ "token": "xxx", "user": {...} }
-```
-
-### 2. 登录
-```
-POST /auth/login
-Body: { "account": "手机号或邮箱", "password": "密码" }
-
-成功返回：{ "token": "xxx", "user": {...} }
-```
-
-### 3. 查看个人资料
-```
-GET /auth/me
-Header: Authorization: Bearer {token}
-```
-
-### 4. 查询所有大类和选项（不需要登录）
+### 1. 查询5大类
 ```
 GET /categories
-
-返回 5 大类（财富/事业/感情/健康/日常），每类 3 个选项
 ```
 
-### 4. 抽卡 ⭐核心接口（v2：直接对大类抽卡，不再有"选项"这一层）
+### 2. 抽卡 ⭐核心接口
 ```
 POST /draw
-Header: X-Device-Id: {浏览器自动生成的匿名设备号}（前端已自动处理）
+Header: X-Device-Id: {浏览器自动生成的匿名设备号，前端已自动处理}
 Body: { "category_id": "career" }
+```
+`category_id` 可选值：`career`（事业）/ `wealth`（钱财）/ `relationship`（感情）/ `health`（健康）/ `daily`（日常）
 
-成功返回：{ "draw": { 抽卡结果详情（含 stars 星级 / title / scene / comment） } }
-如果今天已经抽过这个大类，返回 409 错误：
-{ "error": "ALREADY_DRAWN_TODAY", "message": "今日已经抽过这张卡了，明天再来吧" }
+同一身份（同一设备）同一个大类，每天只能抽 1 次，重复抽会返回：
+```json
+{ "error": "ALREADY_DRAWN_TODAY", "message": "今日已经抽过这张卡了，明天再来吧", "previous_result": {...} }
 ```
 
-所有 category_id 列表（共 5 个，每个大类下直接有 15 种可能结果）：
+### 3. 查询今日已抽记录
+```
+GET /draw/today
+Header: X-Device-Id: ...
+```
 
-| category_id | 大类 |
-|---|---|
-| career | 事业 |
-| wealth | 钱财 |
-| relationship | 感情 |
-| health | 健康 |
-| daily | 日常 |
+### 4. 查询历史记录
+```
+GET /draw/history?category_id=wealth&page=1&page_size=20
+Header: X-Device-Id: ...
+```
 
-### 5. 顾客留资料（不需要密码）
+### 5. 顾客留资料
 ```
 POST /leads
 Body: { name, gender, phone, email, birth_date, birth_time, device_id }
 ```
-前端首次打开网页会弹出这个表单，提交后才能进入抽卡首页。商家可以用下面接口查看所有留资料的顾客：
+
+### 6. 商家查看所有留资料的顾客
+有两种方式：
+
+**方式一：后台管理页（推荐，有界面、需要密码）**
 ```
-GET /leads
+你的网址/admin.html
+```
+打开后输入密码（在 `.env` / Render 环境变量里设置的 `ADMIN_KEY`）即可看到整理好的表格。
+
+**方式二：直接调用接口（返回 JSON）**
+```
+GET /leads?key=你的ADMIN_KEY
 ```
 
-### 6. 查询今日已抽的记录
+### 7. 账号注册/登录（目前网页没用到，保留给以后用）
 ```
-GET /draw/today
-Header: Authorization: Bearer {token}
-```
-
-### 7. 查询历史记录（支持分页和按大类筛选）
-```
-GET /draw/history?category_id=wealth&page=1&page_size=20
-Header: Authorization: Bearer {token}
+POST /auth/register
+POST /auth/login
+GET  /auth/me
 ```
 
 ---
 
-## 五、怎么改运势文案/概率？
+## 六、怎么改运势文案/概率？
 
-打开 `seed/fortuneData.js`，每个选项下面有 5 条结果（大吉/吉/中平/凶/大凶），直接改 `title`、`content`、`advice` 文字即可，**不需要懂代码**，改完保存、重启服务（`npm start`）就生效。
+打开 `seed/fortuneData.js`，每个大类下面有 15 条结果，直接改 `title`、`scene`、`comment`、`stars` 即可，**不需要懂代码**，改完保存、重启服务（`npm start`）就生效。
 
-如果想调整每个等级出现的概率，改文件顶部的：
+调整出现概率：改 `routes/draw.js` 顶部的：
 ```js
-const LEVELS = {
-  great_luck: { label: '大吉', weight: 10, ... },  // 数字越大，出现概率越高
-  good:       { label: '吉',   weight: 25, ... },
-  neutral:    { label: '中平', weight: 30, ... },
-  bad:        { label: '凶',   weight: 25, ... },
-  great_bad:  { label: '大凶', weight: 10, ... }
+const TIER_WEIGHT = {
+  positive: 35,  // 正面结果的总权重
+  neutral: 30,   // 中规中矩
+  negative: 35   // 负面结果
 };
 ```
 
 ---
 
-## 六、用 Postman / curl 快速测试
+## 七、怎么部署到网上（让任何人都能访问）
 
-用 curl 举例（在终端运行）：
+推荐用 **Render.com**（免费）：
 
-```bash
-# 注册
-curl -X POST http://localhost:3000/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"phone":"0123456789","email":"a@a.com","password":"123456","name":"小明","gender":"male","birth_date":"1995-08-20"}'
+1. 把代码推到 GitHub（用 GitHub Desktop：Add local repository → Commit → Publish repository）
+2. Render 后台 → **"New +"** → **"Web Service"** → 选你的仓库
+3. 设置：
+   - Build Command: `npm install`
+   - Start Command: `npm start`
+   - Instance Type: Free
+4. 加环境变量：
+   - `JWT_SECRET` = 随便一串字母数字
+   - `DATABASE_URL` = 见上面"数据库设置"章节
+   - `ADMIN_KEY` = 随便设一串密码，用来登录后台管理页（`/admin.html`）查看顾客资料
+5. 点 **"Create Web Service"**，等几分钟变成绿色 **"Live"**
 
-# 把上面返回的 token 复制下来，替换下面的 {TOKEN}
-curl -X POST http://localhost:3000/api/v1/draw \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer {TOKEN}" \
-  -d '{"option_id":"wealth_invest"}'
-```
+部署完成后，把网址分享出去（WhatsApp、Instagram 简介、二维码）即可。
 
-更推荐小白用 **Postman**（一个免费的可视化测试工具，https://www.postman.com/downloads/），不需要打命令，点点鼠标就能测接口。
-
----
-
-## 七、怎么部署到网上（让手机APP真正能访问）
-
-推荐新手用 **Render.com** 或 **Railway.app**（都有免费额度，几分钟搞定）：
-
-1. 把这个项目上传到 GitHub
-2. 在 Render / Railway 新建一个 "Web Service"，连接你的 GitHub 仓库
-3. 启动命令填 `npm start`
-4. 在环境变量里设置 `JWT_SECRET`
-5. 部署完成后会给你一个域名，比如 `https://your-app.onrender.com`，把它替换掉前端代码里的 `http://localhost:3000` 即可
-
-⚠️ 注意：lowdb 把数据存在一个文件里，如果部署平台每次重启都会清空磁盘（部分免费平台是这样），数据会丢失。正式上线建议升级到真正的数据库（见下一节）。
+之后每次改完代码，在 GitHub Desktop 里 **Commit → Push origin**，Render 会自动重新部署。
 
 ---
 
-## 八、如何升级到正式数据库（流量变大后）
+## 八、安全提醒
 
-当用户多起来后，建议把 lowdb 换成 **PostgreSQL**（推荐免费的 Supabase 或 Neon）。需要改动的地方主要是 `db.js` 和各个 `routes/*.js` 里读写数据的那几行，整体接口（URL、参数、返回格式）可以保持不变，前端完全不用动。如果到时候需要，可以再来找我帮你做这一步迁移。
-
----
-
-## 九、安全提醒（小白也要知道）
-
-- `.env` 文件里的 `JWT_SECRET` 不要传到 GitHub 公开仓库，已经在 `.gitignore` 里排除了 `.env` 和 `data/db.json`
-- 密码已经用 bcrypt 加密存储，数据库里看到的是一串乱码，不是原始密码
-- 生产环境记得给整个 API 套上 HTTPS（部署平台一般会自动提供）
+- `.env` 文件不要传到 GitHub 公开仓库（已经在 `.gitignore` 里排除）
+- 密码已用 bcrypt 加密存储
+- Supabase 数据库密码、Render 的 `DATABASE_URL` 都属于敏感信息，不要分享给不信任的人
